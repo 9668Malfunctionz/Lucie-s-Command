@@ -16,12 +16,7 @@ public class Robot extends TimedRobot {
   }
 
   @Override
-  public void teleopInit() {
-    container.startTeleop();
-  }
-
-  @Override
   public void teleopExit() {
-    container.stopTeleop();
+    container.stopClaw();
   }
 }
