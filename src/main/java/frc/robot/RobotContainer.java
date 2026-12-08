@@ -9,6 +9,7 @@ import Subsystems.Claw;
 import Subsystems.TankDrive;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
 public class RobotContainer {
   private final XboxController controller = new XboxController(0);
@@ -44,14 +45,10 @@ public class RobotContainer {
   }
 
   public void startTeleop() {
-    manualDrive.schedule();
-    manualArm.schedule();
-    manualClaw.schedule();
+    CommandScheduler.getInstance().schedule(manualDrive, manualArm, manualClaw);
   }
 
   public void stopTeleop() {
-    manualDrive.cancel();
-    manualArm.cancel();
-    manualClaw.cancel();
+    CommandScheduler.getInstance().cancel(manualDrive, manualArm, manualClaw);
   }
 }
