@@ -50,6 +50,12 @@ public class RobotContainer {
           }
         },
         () -> arm.raise(0.0)).withName("Manual arm"));
+
+    claw.setDefaultCommand(claw.run(() -> {
+      if (RobotState.isTeleop() && RobotState.isEnabled()) {
+        claw.moveWithTriggers(controller.getLeftTriggerAxis(), controller.getRightTriggerAxis());
+      }
+    }).withName("Proportional claw"));
   }
 
   private void configureBindings() {
