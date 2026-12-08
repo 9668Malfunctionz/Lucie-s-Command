@@ -7,6 +7,7 @@ package frc.robot;
 import Subsystems.Arm;
 import Subsystems.Claw;
 import Subsystems.TankDrive;
+import Subsystems.Vision;
 import edu.wpi.first.wpilibj.RobotState;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
@@ -20,6 +21,7 @@ public class RobotContainer {
     drive.init();
     arm.init();
     claw.init();
+    new Vision();
 
     configureDefaultCommands();
     configureBindings();

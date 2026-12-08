@@ -2,12 +2,15 @@ package Subsystems;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkAbsoluteEncoder;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkFlexConfig;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
+import com.revrobotics.REVLibError;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Arm extends SubsystemBase{
@@ -15,6 +18,7 @@ public class Arm extends SubsystemBase{
     public static SparkFlexConfig DefaultConfig = new SparkFlexConfig();
 
     private SparkFlex arm;
+    private SparkAbsoluteEncoder absoluteEncoder;
 
     public static final int kmotorCanID5 = 5;
 
@@ -28,12 +32,27 @@ public class Arm extends SubsystemBase{
         DefaultConfig.idleMode(IdleMode.kCoast);
         DefaultConfig.openLoopRampRate(1.0);
         DefaultConfig.inverted(true);
+        DefaultConfig.signals.absoluteEncoderPositionAlwaysOn(true);
     }
 
 
     public void init(){
         arm = new SparkFlex(kmotorCanID5, MotorType.kBrushless);
         arm.configure(DefaultConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        absoluteEncoder = arm.getAbsoluteEncoder();
+        // Measured values in the same units as the original encoder display.
+        SmartDashboard.putNumber("Arm/Presets/Pickup", 0.528);
+        SmartDashboard.putNumber("Arm/Presets/Start Driving", 0.500);
+        SmartDashboard.putNumber("Arm/Presets/Carry", 0.313);
+        SmartDashboard.putNumber("Arm/Presets/Drop", 0.520);
+    }
+
+    @Override
+    public void periodic() {
+        double position = absoluteEncoder.getPosition();
+        boolean valid = arm.getLastError() == REVLibError.kOk && Double.isFinite(position);
+        SmartDashboard.putBoolean("Arm/Absolute Encoder Read OK", valid);
+        SmartDashboard.putNumber("Arm/Absolute Encoder Position", valid ? position : Double.NaN);
     }
 
     public void raise(double speed){
