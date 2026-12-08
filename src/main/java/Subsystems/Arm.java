@@ -17,6 +17,9 @@ public class Arm extends SubsystemBase{
 
     public static SparkFlexConfig DefaultConfig = new SparkFlexConfig();
 
+    public static final double PICKUP_POSITION = 0.528;
+    public static final double CARRY_POSITION = 0.313;
+
     private SparkFlex arm;
     private SparkAbsoluteEncoder absoluteEncoder;
 
@@ -41,18 +44,23 @@ public class Arm extends SubsystemBase{
         arm.configure(DefaultConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
         absoluteEncoder = arm.getAbsoluteEncoder();
         // Measured values in the same units as the original encoder display.
-        SmartDashboard.putNumber("Arm/Presets/Pickup", 0.528);
+        SmartDashboard.putNumber("Arm/Presets/Pickup", PICKUP_POSITION);
         SmartDashboard.putNumber("Arm/Presets/Start Driving", 0.500);
-        SmartDashboard.putNumber("Arm/Presets/Carry", 0.313);
+        SmartDashboard.putNumber("Arm/Presets/Carry", CARRY_POSITION);
         SmartDashboard.putNumber("Arm/Presets/Drop", 0.520);
     }
 
     @Override
     public void periodic() {
-        double position = absoluteEncoder.getPosition();
-        boolean valid = arm.getLastError() == REVLibError.kOk && Double.isFinite(position);
+        double position = getAbsolutePosition();
+        boolean valid = Double.isFinite(position);
         SmartDashboard.putBoolean("Arm/Absolute Encoder Read OK", valid);
         SmartDashboard.putNumber("Arm/Absolute Encoder Position", valid ? position : Double.NaN);
+    }
+
+    public double getAbsolutePosition() {
+        double position = absoluteEncoder.getPosition();
+        return arm.getLastError() == REVLibError.kOk ? position : Double.NaN;
     }
 
     public void raise(double speed){

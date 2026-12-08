@@ -6,6 +6,7 @@ import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
+import com.revrobotics.REVLibError;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -52,6 +53,19 @@ public class TankDrive extends SubsystemBase{
 
         backright = new SparkMax(kmotorCanID3, MotorType.kBrushless);
         backright. configure(ReverseConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    }
+
+    public double getLeftMotorRotations() {
+        return getMotorRotations(frontleft);
+    }
+
+    public double getRightMotorRotations() {
+        return getMotorRotations(frontright);
+    }
+
+    private double getMotorRotations(SparkMax motor) {
+        double rotations = motor.getEncoder().getPosition();
+        return motor.getLastError() == REVLibError.kOk ? rotations : Double.NaN;
     }
 
     public void arcadeDrive(double forward, double turn, boolean precision){

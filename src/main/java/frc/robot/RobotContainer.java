@@ -9,6 +9,10 @@ import Subsystems.Claw;
 import Subsystems.TankDrive;
 import Subsystems.Vision;
 import edu.wpi.first.wpilibj.RobotState;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 
 public class RobotContainer {
@@ -17,11 +21,16 @@ public class RobotContainer {
   private final Arm arm = new Arm();
   private final Claw claw = new Claw();
 
+  private final SendableChooser<Command> autonomous = new SendableChooser<>();
+
   public RobotContainer() {
     drive.init();
     arm.init();
     claw.init();
-    new Vision();
+    var vision = new Vision();
+    autonomous.setDefaultOption("Do nothing", Commands.none());
+    autonomous.addOption("AprilTag 1 ball pickup", new PolePickup(drive, arm, claw, vision));
+    SmartDashboard.putData("Autonomous", autonomous);
 
     configureDefaultCommands();
     configureBindings();
@@ -64,6 +73,10 @@ public class RobotContainer {
         .onlyIf(RobotState::isTeleop).withName("Open claw"));
     controller.b().onTrue(claw.runOnce(claw::close)
         .onlyIf(RobotState::isTeleop).withName("Close claw"));
+  }
+
+  public Command getAutonomousCommand() {
+    return autonomous.getSelected();
   }
 
   public void stopClaw() {

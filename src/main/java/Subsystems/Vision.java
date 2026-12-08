@@ -1,5 +1,6 @@
 package Subsystems;
 
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.wpilibj.Preferences;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -44,17 +45,7 @@ public class Vision extends SubsystemBase {
     }
 
     int poleTag = Preferences.getInt(POLE_TAG_KEY, DEFAULT_POLE_TAG_ID);
-    PhotonTrackedTarget target = null;
-    if (connected && latestFrame != null
-        && Timer.getFPGATimestamp() - latestFrame.getTimestampSeconds() <= MAX_FRAME_AGE_SECONDS) {
-      for (var candidate : latestFrame.getTargets()) {
-        if (candidate.getFiducialId() >= 0 && candidate.getFiducialId() == poleTag
-            && candidate.getBestCameraToTarget().getX() > 0) {
-          target = candidate;
-          break;
-        }
-      }
-    }
+    PhotonTrackedTarget target = findTag(poleTag);
     if (!connected) {
       latestFrame = null;
     }
@@ -65,5 +56,32 @@ public class Vision extends SubsystemBase {
     SmartDashboard.putNumber("Vision/Camera to Tag Distance (m)", target == null
         ? Double.NaN : target.getBestCameraToTarget().getTranslation().getNorm());
     SmartDashboard.putNumber("Vision/Tag Yaw (deg)", target == null ? Double.NaN : target.getYaw());
+  }
+
+  public record TagObservation(Transform3d cameraToTag, double timestampSeconds) {}
+
+  public boolean isConnected() {
+    return camera != null && camera.isConnected();
+  }
+
+  public TagObservation getTagObservation(int tagId) {
+    PhotonTrackedTarget target = findTag(tagId);
+    if (target == null || !(target.getPoseAmbiguity() >= 0 && target.getPoseAmbiguity() <= 0.2)) {
+      return null;
+    }
+    return new TagObservation(target.getBestCameraToTarget(), latestFrame.getTimestampSeconds());
+  }
+
+  private PhotonTrackedTarget findTag(int tagId) {
+    if (camera == null || !camera.isConnected() || latestFrame == null
+        || Timer.getFPGATimestamp() - latestFrame.getTimestampSeconds() > MAX_FRAME_AGE_SECONDS) {
+      return null;
+    }
+    for (var candidate : latestFrame.getTargets()) {
+      if (candidate.getFiducialId() == tagId && candidate.getBestCameraToTarget().getX() > 0) {
+        return candidate;
+      }
+    }
+    return null;
   }
 }
